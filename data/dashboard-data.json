@@ -1,0 +1,86 @@
+{
+  "lastUpdated": "2026-03-22T22:01:00+08:00",
+  "gateway": {
+    "status": "online",
+    "address": "127.0.0.1:18789"
+  },
+  "model": {
+    "name": "GLM-5",
+    "provider": "Bailian API"
+  },
+  "memory": {
+    "files": 12,
+    "chunks": 19,
+    "status": "ready"
+  },
+  "crons": [
+    {
+      "name": "Heartbeat Check",
+      "schedule": "every 30m",
+      "status": "ok",
+      "nextRun": "in 30 min"
+    },
+    {
+      "name": "Daily Memory Summary",
+      "schedule": "23:00",
+      "status": "ok",
+      "nextRun": "in 1h"
+    },
+    {
+      "name": "乐乐产销体系日报",
+      "schedule": "09:00",
+      "status": "ok",
+      "nextRun": "in 11h"
+    },
+    {
+      "name": "工作日天气推送",
+      "schedule": "09:00 (Mon-Fri)",
+      "status": "ok",
+      "nextRun": "in 11h"
+    },
+    {
+      "name": "乐乐产销体系VIP等级分析",
+      "schedule": "09:10",
+      "status": "ok",
+      "nextRun": "in 11h"
+    },
+    {
+      "name": "daily-skill-check",
+      "schedule": "11:00",
+      "status": "ok",
+      "nextRun": "in 13h"
+    }
+  ],
+  "recentActivity": [
+    {
+      "time": "21:22",
+      "icon": "✅",
+      "text": "演示 agent-dashboard 可视化"
+    },
+    {
+      "time": "20:40",
+      "icon": "🔍",
+      "text": "访问 DataWind 仪表盘"
+    },
+    {
+      "time": "20:16",
+      "icon": "📊",
+      "text": "daily-skill-check 调整至 11:00"
+    },
+    {
+      "time": "20:12",
+      "icon": "⚡",
+      "text": "WLAN 电源设置优化"
+    }
+  ],
+  "todos": [
+    {
+      "priority": "medium",
+      "text": "配置 DataWind API 自动化数据抓取"
+    },
+    {
+      "priority": "medium",
+      "text": "补充留存数据监控"
+    }
+  ]
+}

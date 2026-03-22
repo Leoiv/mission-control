@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Control - OpenClaw Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #6677ff, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #1a3a1a;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .pulse {
+            width: 10px;
+            height: 10px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: #1e1e3f;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .card-title {
+            font-size: 14px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .card-value { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+        .card-change { font-size: 14px; }
+        .positive { color: #00ff88; }
+        .negative { color: #ff4444; }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #00d4ff;
+        }
+        .cron-table { width: 100%; border-collapse: collapse; }
+        .cron-table th, .cron-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+        .cron-table th {
+            color: #888;
+            font-weight: 500;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .cron-table td { font-size: 14px; }
+        .status-ok { color: #00ff88; }
+        .status-error { color: #ff4444; }
+        .status-running { color: #ffaa00; }
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #333;
+        }
+        .activity-icon { font-size: 20px; }
+        .activity-text { font-size: 14px; color: #ccc; flex: 1; }
+        .activity-time { font-size: 12px; color: #666; }
+        .refresh-btn {
+            background: linear-gradient(90deg, #6677ff, #00d4ff);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .refresh-btn:hover { transform: scale(1.05); }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+        .loading { opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🚀 Mission Control</div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button class="refresh-btn" onclick="refreshData()">🔄 刷新</button>
+                <div class="status-badge">
+                    <div class="pulse"></div>
+                    <span id="system-status">All Systems Operational</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">⏰ 定时任务</span>
+                </div>
+                <div class="card-value" id="cron-count">6</div>
+                <div class="card-change positive">✓ 全部正常运行</div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🌐 Gateway</span>
+                </div>
+                <div class="card-value" style="color: #00ff88;">Online</div>
+                <div class="card-change">127.0.0.1:18789</div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🧠 模型</span>
+                </div>
+                <div class="card-value">GLM-5</div>
+                <div class="card-change">Bailian API</div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">💾 内存系统</span>
+                </div>
+                <div class="card-value">12</div>
+                <div class="card-change">files · 19 chunks · Ready</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">⏰ 定时任务状态</div>
+            <table class="cron-table">
+                <thead>
+                    <tr>
+                        <th>任务名</th>
+                        <th>调度</th>
+                        <th>状态</th>
+                        <th>下次执行</th>
+                    </tr>
+                </thead>
+                <tbody id="cron-table-body">
+                    <tr>
+                        <td>Heartbeat Check</td>
+                        <td>每 30 分钟</td>
+                        <td class="status-ok">✓ ok</td>
+                        <td id="next-heartbeat">-</td>
+                    </tr>
+                    <tr>
+                        <td>Daily Memory Summary</td>
+                        <td>23:00</td>
+                        <td class="status-ok">✓ ok</td>
+                        <td id="next-memory">-</td>
+                    </tr>
+                    <tr>
+                        <td>乐乐产销体系日报</td>
+                        <td>09:00</td>
+                        <td class="status-ok">✓ ok</td>
+                        <td id="next-report">-</td>
+                    </tr>
+                    <tr>
+                        <td>工作日天气推送</td>
+                        <td>09:00 (工作日)</td>
+                        <td class="status-ok">✓ ok</td>
+                        <td id="next-weather">-</td>
+                    </tr>
+                    <tr>
+                        <td>乐乐产销体系VIP等级分析</td>
+                        <td>09:10</td>
+                        <td class="status-ok">✓ ok</td>
+                        <td id="next-vip">-</td>
+                    </tr>
+                    <tr>
+                        <td>daily-skill-check</td>
+                        <td>11:00</td>
+                        <td class="status-ok">✓ ok</td>
+                        <td id="next-skill">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <div class="section-title">📋 近期活动</div>
+            <div id="activity-list">
+                <div class="activity-item">
+                    <span class="activity-icon">✅</span>
+                    <span class="activity-text">演示 agent-dashboard 可视化</span>
+                    <span class="activity-time">21:22</span>
+                </div>
+                <div class="activity-item">
+                    <span class="activity-icon">🔍</span>
+                    <span class="activity-text">访问 DataWind 仪表盘</span>
+                    <span class="activity-time">20:40</span>
+                </div>
+                <div class="activity-item">
+                    <span class="activity-icon">📊</span>
+                    <span class="activity-text">daily-skill-check 调整至 11:00</span>
+                    <span class="activity-time">20:16</span>
+                </div>
+                <div class="activity-item">
+                    <span class="activity-icon">⚡</span>
+                    <span class="activity-text">WLAN 电源设置优化</span>
+                    <span class="activity-time">20:12</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <div class="section-title">🔔 待办事项</div>
+            <div class="activity-item">
+                <span class="activity-icon">🟡</span>
+                <span class="activity-text">配置 DataWind API 自动化数据抓取</span>
+                <span class="activity-time">中优先级</span>
+            </div>
+            <div class="activity-item">
+                <span class="activity-icon">🟡</span>
+                <span class="activity-text">补充留存数据监控</span>
+                <span class="activity-time">中优先级</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            🛈 Mission Control · OpenClaw Agent Dashboard · <span id="update-time">-</span>
+        </div>
+    </div>
+
+    <script>
+        function refreshData() {
+            fetch('data/dashboard-data.json?t=' + Date.now())
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('update-time').textContent = 
+                        'Updated: ' + new Date(data.lastUpdated).toLocaleString('zh-CN');
+                })
+                .catch(e => console.log('Using cached data'));
+        }
+
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('update-time').textContent = 
+                'Updated: ' + now.toLocaleString('zh-CN');
+        }
+
+        // 初始化
+        updateTime();
+        setInterval(updateTime, 60000);
+
+        // 每 30 秒刷新数据
+        setInterval(refreshData, 30000);
+        refreshData();
+    </script>
+</body>
+</html>
